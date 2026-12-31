@@ -98,7 +98,13 @@ $("recovery").onsubmit = async (e) => {
     $("message").textContent = error.message;
   }
 };
-
+db.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    $("message").textContent = error.message;
+  } else if (data.session) {
+    $("message").textContent = "ログイン認証成功！";
+  }
+});
 </script>
 </body>
 </html>
