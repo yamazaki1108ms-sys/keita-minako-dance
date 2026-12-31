@@ -18,7 +18,7 @@
 </form>
 
 <button id="reset">パスワードを忘れた方</button>
-
+<button type="button" id="googleLogin">Googleでログイン</button>
 <form id="recovery" hidden>
 <h2>パスワード再設定</h2>
 <input id="newPassword" type="password" placeholder="新しいパスワード" minlength="12" required>
@@ -87,6 +87,18 @@ $("recovery").onsubmit = async (e) => {
   $("reset").hidden = false;
   $("message").textContent = "変更完了。新しいパスワードでログインしてください。";
 };
+  $("googleLogin").onclick = async () => {
+  const { error } = await db.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.origin + "/admin/"
+    }
+  });
+  if (error) {
+    $("message").textContent = error.message;
+  }
+};
+
 </script>
 </body>
 </html>
