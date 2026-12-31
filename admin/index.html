@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ホームページ管理画面</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<h1>圭太と美奈子の社交ダンス学</h1>
+<h2>管理者ログイン</h2>
+<form id="login">
+<input id="email" type="email" placeholder="メールアドレス" required>
+<input id="password" type="password" placeholder="パスワード" required>
+<button type="submit">ログイン</button>
+</form>
+<p id="message"></p>
+<script>
+const db = supabase.createClient(
+  "https://eqsjhflxfvtqjywbnifo.supabase.co",
+  "sb_publishable_AiHjAv2M4qqY9EXW742R3Q_VP8whaCy"
+);
+document.getElementById("login").onsubmit = async (e) => {
+  e.preventDefault();
+  const {error} = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  });
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent =
+    error ? "ログイン失敗：" + error.message : "ログイン成功";
+};
+</script>
+</body>
+</html>
