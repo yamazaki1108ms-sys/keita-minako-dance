@@ -1,306 +1,289 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ホームページ管理画面</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>ホームページ管理 | 圭太と美奈子の社交ダンス学</title>
+<style>
+:root{--navy:#0b2345;--gold:#b88a29;--ink:#18263a;--muted:#657184;--line:#dae1e9;--bg:#f3f5f8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}header{background:var(--navy);color:#fff;padding:20px 24px;border-bottom:3px solid var(--gold)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.02em}header p{font-size:13px;color:#c9d4e3;margin:2px 0 0}.wrap{width:min(1080px,100%);margin:auto}main{padding:22px 18px 50px}.panel,.record,.form-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 14px}h2{font-size:23px;margin:0 0 14px;color:var(--navy)}h3{font-size:18px;margin:0 0 6px}h4{font-size:16px;margin:0 0 10px}p{margin:0 0 10px}button,.link-button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);padding:10px 15px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.primary{background:var(--navy);color:white;border-color:var(--navy)}button.danger{color:#a52222;border-color:#e9c6c6}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header button,header a{background:transparent;color:#fff;border-color:#8291a5;font-size:13px}.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 20px;padding:3px 0 8px}.tabs button{white-space:nowrap}.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.section-head h2{margin:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}label{display:block;font-weight:650;font-size:14px}input,textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid #b8c3d0;border-radius:8px;margin:5px 0 10px;color:var(--ink);background:#fff;min-height:44px}input[type=file]{font-size:14px;max-width:100%}textarea{min-height:92px;resize:vertical}.status{font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.status.error{color:#a52222}.status.success{color:#176342}.meta{color:var(--muted);font-size:13px}.tag{font-size:12px;border-radius:6px;background:#eef2f6;padding:3px 8px;color:#4e5d6e}.tag.live{background:#e1f1e8;color:#22623e}.line{white-space:pre-wrap;overflow-wrap:anywhere}.record .toolbar{margin-top:15px}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.photo-card img{width:100%;max-height:200px;object-fit:contain;background:#e9edf2;border-radius:8px;margin-bottom:12px}.photo-card h3{font-size:15px}.subheading{color:var(--muted);font-size:14px;margin:20px 0 10px}.login{max-width:470px;margin:50px auto}.login button{width:100%;margin:12px 0}.login .google{font-weight:750}.footer{font-size:12px;color:var(--muted);margin-top:24px}.loading{padding:16px;color:var(--muted)}.existing{border-left:3px solid #be9647}details>summary{cursor:pointer;font-weight:650}strong{overflow-wrap:anywhere}
+@media(max-width:640px){main{padding:15px 12px 30px}header{padding:15px 14px}header h1{font-size:16px}.panel,.record,.form-card{padding:15px}.form-grid,.photo-grid{grid-template-columns:1fr}.toolbar{gap:8px}.toolbar button{flex:1 0 auto}h2{font-size:20px}.login{margin:20px auto}.section-head button{width:100%}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<h1>圭太と美奈子の社交ダンス学</h1>
-<h2>管理者ログイン</h2>
-
-<form id="login">
-<input id="email" type="email" placeholder="メールアドレス" required>
-<input id="password" type="password" placeholder="パスワード" required>
-<button type="submit">ログイン</button>
-</form>
-
-<button id="reset">パスワードを忘れた方</button>
-<button type="button" id="googleLogin">Googleでログイン</button>
-<form id="recovery" hidden>
-<h2>パスワード再設定</h2>
-<input id="newPassword" type="password" placeholder="新しいパスワード" minlength="12" required>
-<button type="submit">新しいパスワードを保存</button>
-</form>
-
-<p id="message"></p>
-
+<header><div class="wrap"><div><h1>圭太と美奈子の社交ダンス学</h1><p>ホームページ管理画面</p></div><div class="toolbar"><a class="link-button" href="../" target="_blank" rel="noopener noreferrer">ホームページを確認</a><button id="logout" hidden>ログアウト</button></div></div></header>
+<main class="wrap">
+<section id="signin" class="panel login" hidden><h2>管理者ログイン</h2><p>登録済みのGoogleアカウントでログインしてください。</p><button id="google" class="primary google">Googleでログイン</button><p class="meta">管理者専用・パスワードの入力は不要です。</p></section>
+<p id="message" class="status" role="status" aria-live="polite">ログイン状態を確認しています…</p>
+<section id="dashboard" hidden>
+<nav class="tabs" aria-label="編集項目"><button data-tab="news" aria-selected="true">最新情報</button><button data-tab="event">イベント</button><button data-tab="lesson">レッスン案内</button><button data-tab="photo">写真・ロゴ</button></nav>
+<div id="view"></div>
+<p class="footer">編集した情報は、公開設定にしたものだけホームページに反映されます。レッスン・既存情報・写真の変更は確認後に保存すると反映されます。</p>
+</section>
+</main>
 <script>
-const db = supabase.createClient(
-  "https://eqsjhflxfvtqjywbnifo.supabase.co",
-  "sb_publishable_AiHjAv2M4qqY9EXW742R3Q_VP8whaCy"
-);
-
-const $ = id => document.getElementById(id);
-
-db.auth.onAuthStateChange((event) => {
-  if (event === "PASSWORD_RECOVERY") {
-    $("login").hidden = true;
-    $("reset").hidden = true;
-    $("recovery").hidden = false;
-    $("message").textContent = "新しいパスワードを入力してください。";
-  }
-});
-
-$("login").onsubmit = async (e) => {
-  e.preventDefault();
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-  $("password").value = "";
-  $("message").textContent = error
-    ? "ログイン失敗：" + error.message
-    : "ログイン成功";
-};
-
-$("reset").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!email || !$("email").checkValidity()) {
-    $("message").textContent = "メールアドレスを入力してください。";
-    return;
-  }
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + "/admin/"
-  });
-  $("message").textContent = error
-    ? error.message
-    : "再設定メールをご確認ください。";
-};
-
-$("recovery").onsubmit = async (e) => {
-  e.preventDefault();
-  const { error } = await db.auth.updateUser({
-    password: $("newPassword").value
-  });
-  $("newPassword").value = "";
-  if (error) {
-    $("message").textContent = error.message;
-    return;
-  }
-  await db.auth.signOut();
-  window.history.replaceState(null, "", window.location.pathname);
-  $("recovery").hidden = true;
-  $("login").hidden = false;
-  $("reset").hidden = false;
-  $("message").textContent = "変更完了。新しいパスワードでログインしてください。";
-};
-  $("googleLogin").onclick = async () => {
-  const { error } = await db.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + "/admin/"
+const CMS = (() => {
+  const url="https://eqsjhflxfvtqjywbnifo.supabase.co";
+  const key="sb_publishable_AiHjAv2M4qqY9EXW742R3Q_VP8whaCy";
+  const uid="4373ea0b-261d-4d43-adf5-42141ebfe1fb";
+  const id=n=>"4c4d5300-0000-4000-8000-"+String(n).padStart(12,"0");
+  const q=(root,sel)=>Array.from(root.querySelectorAll(sel));
+  const text=el=>{
+    if(!el)return "";
+    const walk=node=>node.nodeType===3?node.nodeValue:node.nodeName==="BR"?"\n":Array.from(node.childNodes,walk).join("");
+    return walk(el).trim();
+  };
+  const date=s=>{const m=String(s||"").match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})$/);return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):""};
+  const pretty=s=>date(s)?date(s).split("-").map(Number).join("."):"";
+  const json=(v,fallback={})=>{try{const x=JSON.parse(v);return x&&typeof x==="object"&&!Array.isArray(x)?x:fallback}catch{return fallback}};
+  const sections=["news","event","cms-base-news","cms-base-event","cms-lesson","cms-photo"];
+  const selectors=[
+    ["#lesson .studio-card","個人レッスン",[".studio-name","p"]],
+    ["#circle .circle-card","サークル",[".circle-name",".circle-location",".circle-info",".circle-tag","p"]],
+    ["#seminar-section .seminar-item","講習会",["h3","p"]],
+    ["#seminar-section .seminar-notice","講習会",[]]
+  ];
+  function lessons(root){
+    const slots=[];
+    for(const [selector,category,sub] of selectors){
+      for(const el of q(root,selector)){
+        const elements=sub.length?Array.from(el.querySelectorAll(sub.join(","))):[el];
+        slots.push({id:id(300+slots.length),category,label:text(elements[0]).split("\n")[0],elements,values:elements.map(text)});
+      }
     }
-  });
-  if (error) {
-    $("message").textContent = error.message;
+    return slots;
   }
-};
-db.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    $("message").textContent = error.message;
-  } else if (data.session) {
-    $("message").textContent = "ログイン認証成功！";
-  }
-});
-async function loadSiteContent() {
-  const { data, error } = await db
-    .from("site_content")
-    .select("*")
-    .order("sort_order");
+  function oldNews(root){return q(root,".hero-news-list > a").map((el,i)=>({id:id(100+i),el,title:text(el.querySelector("span")),event_date:date(text(el.querySelector("time"))),body:""}))}
+  function oldEvents(root){return q(root,"#events .event-list > .event-item").map((el,i)=>({id:id(200+i),el,title:text(el.querySelector("h3")),event_date:date(text(el.querySelector(".event-date strong"))),category:text(el.querySelector(".event-date span")),place:text(el.querySelector(".event-info p")),details:""}))}
+  function photos(root){return q(root,"img").map((el,i)=>({id:id(400+i),el,label:i===0?"ホームページのロゴ":el.alt||"写真 "+(i+1),src:el.getAttribute("src")}))}
+  function permittedImage(v){return typeof v==="string"&&v.length<=850000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)}
+  const categoryOptions={EVENT:"競技会・イベント",SEMINAR:"講習会",PARTY:"パーティー",OTHER:"その他"};
+  function eventBody(row){const o=json(row.body);return {category:categoryOptions[o.category]?o.category:"EVENT",place:typeof o.place==="string"?o.place:"",details:typeof o.details==="string"?o.details:row.body&&!Object.keys(o).length?row.body:""}}
+  function element(tag,cls,content){let e=document.createElement(tag);if(cls)e.className=cls;if(content!=null)e.textContent=String(content);return e}
+  return {url,key,uid,id,q,text,date,pretty,json,sections,lessons,oldNews,oldEvents,photos,permittedImage,categoryOptions,eventBody,element};
+})();
 
-  if (error) {
-    $("message").textContent =
-      "読み込みエラー：" + error.message;
-    return;
-  }
-
-  $("message").textContent =
-    "データベース接続成功！ " + data.length + "件";
-}
-
-db.auth.onAuthStateChange((event, session) => {
-  if (session && event !== "PASSWORD_RECOVERY") {
-    setTimeout(loadSiteContent, 0);
-  }
-});
-const editor = document.createElement("section");
-editor.hidden = true;
-editor.innerHTML = `
-  <h2>最新情報の登録</h2>
-  <form id="newsForm">
-    <p>日付<br><input id="newsDate" type="date" required></p>
-    <p>タイトル<br><input id="newsTitle" required></p>
-    <p>内容<br><textarea id="newsBody" rows="5"></textarea></p>
-    <button type="submit">下書きを保存</button>
-  </form>
-  <p id="saveStatus"></p>
-`;
-document.body.appendChild(editor);
-
-let recovering = false;
-
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") recovering = true;
-  if (event === "SIGNED_OUT") recovering = false;
-  editor.hidden = recovering || !session ||
-    session.user.email !== "yamazaki1108ms@gmail.com";
-});
-
-$("newsForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const button = e.submitter;
-  button.disabled = true;
-  try {
-    const { error } = await db.from("site_content").insert({
-      id: crypto.randomUUID(),
-      section: "news",
-      title: $("newsTitle").value,
-      body: $("newsBody").value,
-      event_date: $("newsDate").value,
-      sort_order: 0,
-      is_published: false
-    });
-    $("saveStatus").textContent = error
-      ? "保存エラー：" + error.message
-      : "下書きを保存しました！";
-    if (!error) e.target.reset();
-  } finally {
-    button.disabled = false;
-  }
-};
-const newsList = document.createElement("div");
-editor.appendChild(newsList);
-
-async function showNewsList() {
-  if (editor.hidden) {
-    newsList.replaceChildren();
-    return;
-  }
-
-  const { data, error } = await db
-    .from("site_content")
-    .select("*")
-    .eq("section", "news")
-    .order("event_date", { ascending: false });
-
-  newsList.replaceChildren();
-
-  if (editor.hidden) return;
-
-  const heading = document.createElement("h2");
-  heading.textContent = "登録済みの最新情報";
-  newsList.appendChild(heading);
-
-  if (error) {
-    newsList.append("読み込みエラー：" + error.message);
-    return;
-  }
-
-  if (!data.length) {
-    newsList.append("登録された情報はありません。");
-    return;
-  }
-
-  data.forEach(item => {
-    const card = document.createElement("div");
-    card.style.cssText =
-      "border:1px solid #ccc;padding:15px;margin:10px 0;";
-
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const date = document.createElement("p");
-    date.textContent = item.event_date || "";
-
-    const body = document.createElement("p");
-    body.textContent = item.body || "";
-
-    const status = document.createElement("p");
-    status.textContent = item.is_published
-      ? "公開設定"
-      : "下書き";
-const editButton = document.createElement("button");
-editButton.textContent = "編集";
-editButton.onclick = async () => {
-  const newTitle = prompt("タイトル", item.title);
-  if (newTitle === null || !newTitle.trim()) return;
-  const newBody = prompt("内容", item.body || "");
-  if (newBody === null) return;
-
-  const { data, error } = await db
-    .from("site_content")
-    .update({
-      title: newTitle,
-      body: newBody
-    })
-    .eq("id", item.id)
-    .select("id");
-
-  if (error || !data?.length) {
-    alert(error?.message || "更新できませんでした");
-    return;
-  }
-  await showNewsList();
-};
-
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "削除";
-deleteButton.onclick = async () => {
-  if (!confirm("本当に削除しますか？")) return;
-
-  const { data, error } = await db
-    .from("site_content")
-    .delete()
-    .eq("id", item.id)
-    .select("id");
-
-  if (error || !data?.length) {
-    alert(error?.message || "削除できませんでした");
-    return;
-  }
-  await showNewsList();
-};
-const publishButton = document.createElement("button");
-publishButton.textContent = item.is_published ? "非公開にする" : "公開する";
-
-publishButton.onclick = async () => {
-  const next = !item.is_published;
-  if (!confirm(next ? "公開しますか？" : "非公開にしますか？")) return;
-
-  const { data, error } = await db
-    .from("site_content")
-    .update({ is_published: next })
-    .eq("id", item.id)
-    .select("id");
-
-  if (error || !data?.length) {
-    alert(error?.message || "変更できませんでした");
-    return;
-  }
-
-  await showNewsList();
-};
-
-card.append(publishButton);
-card.append(editButton, deleteButton);
-    card.append(title, date, body, status);
-    newsList.appendChild(card);
-  });
-}
-
-db.auth.onAuthStateChange(() => {
-  setTimeout(showNewsList, 0);
-});
-
-const originalNewsSubmit = $("newsForm").onsubmit;
-
-$("newsForm").onsubmit = async (e) => {
-  await originalNewsSubmit(e);
-  await showNewsList();
-};
 </script>
-</body>
-</html>
+<script>
+(() => {
+"use strict";
+const c=CMS, $=id=>document.getElementById(id), el=c.element, view=$("view");
+let db, currentUser=null, rows=[], baseline=null, tab="news", version=0, loading=false, saving=false;
+const authorized=u=>u&&u.id===c.uid;
+function say(value,type=""){const m=$("message");m.textContent=value;m.className="status "+type}
+function fail(error){say("処理できませんでした："+(error?.message||String(error)),"error")}
+function onlyAdmin(){if(!authorized(currentUser))throw Error("管理者としてログインしてください")}
+function find(id){return rows.find(r=>r.id===id&&r.is_published===true)}
+function button(label,fn,cls=""){const b=el("button",cls,label);b.type="button";b.addEventListener("click",()=>run(fn));return b}
+async function run(fn){if(saving||!authorized(currentUser))return;saving=true;const buttons=Array.from(view.querySelectorAll("button"));buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){fail(e)}finally{saving=false;buttons.forEach(b=>b.disabled=false)}}
+function labelField(label,id,value="",type="text",required=false){
+ const l=el("label","",label);
+ const f=el(type==="textarea"?"textarea":type==="select"?"select":"input");
+ if(type==="select"){for(const [k,v] of Object.entries(c.categoryOptions)){const o=el("option","",v);o.value=k;f.append(o)}}
+ else if(type!=="textarea")f.type=type;
+ f.id=id;f.value=value??"";f.required=required;
+ l.append(f);return l;
+}
+function field(form,name){return form.querySelector("#"+name).value}
+function formBase(title){const form=el("form","form-card");form.append(el("h3","",title));return form}
+function addSubmit(form,label,onSubmit,back){
+ const bar=el("div","toolbar"), b=el("button","primary",label);b.type="submit";bar.append(b);
+ if(back)bar.append(button("キャンセル",back));form.append(bar);
+ form.addEventListener("submit",e=>{e.preventDefault();run(()=>onSubmit(form))});
+}
+function sectionHead(title,action){const h=el("div","section-head");h.append(el("h2","",title));if(action)h.append(button("＋ 新規登録",action,"primary"));view.append(h)}
+function setView(){view.replaceChildren();for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===tab));if(!authorized(currentUser))return;if(tab==="news"||tab==="event")renderPosts(tab);else if(tab==="lesson")renderLessons();else renderPhotos();}
+async function load(){
+ onlyAdmin();
+ const results=await Promise.all(c.sections.map(section=>db.from("site_content").select("id,section,title,body,event_date,sort_order,is_published,updated_at").eq("section",section).order("event_date",{ascending:false,nullsFirst:false}).order("updated_at",{ascending:false}).limit(section==="news"||section==="event"?500:100)));
+ const error=results.find(r=>r.error)?.error;if(error)throw error;const data=results.flatMap(r=>r.data||[]);
+ if(!authorized(currentUser))return;
+ rows=data||[];setView();
+}
+async function loadBaseline(){
+ if(baseline)return;
+ const response=await fetch("../index.html",{cache:"no-store"});
+ if(!response.ok)throw Error("既存ホームページの情報を読み込めませんでした");
+ baseline=new DOMParser().parseFromString(await response.text(),"text/html");
+}
+async function persist(row){
+ onlyAdmin();
+ // Always request the written row back: RLS can reject a write without changing a row.
+ const {data,error}=await db.from("site_content").upsert({...row,updated_at:new Date().toISOString()},{onConflict:"id"}).select("id");
+ if(error)throw error;if(!data?.length)throw Error("保存する権限がありません");
+}
+async function patch(id,changes){
+ onlyAdmin();
+ const {data,error}=await db.from("site_content").update({...changes,updated_at:new Date().toISOString()}).eq("id",id).select("id");
+ if(error)throw error;if(!data?.length)throw Error("変更できませんでした");
+}
+async function remove(id){
+ onlyAdmin();
+ const {data,error}=await db.from("site_content").delete().eq("id",id).select("id");
+ if(error)throw error;if(!data?.length)throw Error("削除できませんでした");
+}
+async function complete(message){await load();say(message,"success")}
+function renderPosts(section){
+ const isNews=section==="news";
+ sectionHead(isNews?"最新情報":"イベント情報",()=>renderPostForm(section));
+ const records=rows.filter(r=>r.section===section);
+ if(!records.length)view.append(el("p","panel meta","新しく登録された情報はありません。"));
+ for(const r of records){
+  const card=el("article","record"), info=isNews?{details:r.body}:c.eventBody(r);
+  card.append(el("div","meta",c.pretty(r.event_date)),el("h3","",r.title));
+  if(!isNews)card.append(el("p","meta",(c.categoryOptions[info.category]||"")+"　"+info.place));
+  if(info.details)card.append(el("p","line",info.details));
+  card.append(el("span",r.is_published?"tag live":"tag",r.is_published?"公開中":"下書き"));
+  const bar=el("div","toolbar");
+  bar.append(button("編集",()=>renderPostForm(section,r)),button(r.is_published?"非公開にする":"公開する",async()=>{
+   if(confirm(r.is_published?"この投稿を非公開にしますか？":"この投稿を公開しますか？")){await patch(r.id,{is_published:!r.is_published});await complete("公開設定を変更しました。")}
+  },r.is_published?"":"primary"),button("削除",async()=>{if(confirm("この投稿を削除しますか？")){await remove(r.id);await complete("削除しました。")}},"danger"));
+  card.append(bar);view.append(card);
+ }
+ if(!baseline)return;
+ view.append(el("h3","subheading","ホームページに元からある情報"));
+ const slots=isNews?c.oldNews(baseline):c.oldEvents(baseline);
+ for(const slot of slots){
+  const row=find(slot.id), v={...slot,...c.json(row?.body)};
+  const card=el("article","record existing");
+  card.append(el("div","meta",c.pretty(v.event_date)),el("h3","",v.title),el("p","meta",v.hidden?"ホームページで非表示":"既存情報・表示中"));
+  if(!isNews)card.append(el("p","line",v.place));
+  const bar=el("div","toolbar");
+  bar.append(button("編集",()=>renderOriginalForm(section,slot,v)));
+  bar.append(button(v.hidden?"再表示":"非表示にする",async()=>{
+   if(!confirm(v.hidden?"元の情報を再表示しますか？":"元の情報をホームページで非表示にしますか？"))return;
+   await saveOriginal(section,slot,{...v,hidden:!v.hidden});await complete("表示設定を変更しました。");
+  }));
+  if(row)bar.append(button("元の内容に戻す",async()=>{if(confirm("変更内容を取り消して元の情報に戻しますか？")){await remove(slot.id);await complete("元の内容に戻しました。")}}));
+  card.append(bar);view.append(card);
+ }
+}
+function commonPostFields(form,isNews,v){
+ form.append(labelField(isNews?"日付":"開催日","date",v.event_date||localToday(),"date",true),labelField("タイトル","title",v.title||"","text",true));
+ if(!isNews){form.append(labelField("種別","category",v.category||"EVENT","select"),labelField("会場・場所","place",v.place||""))}
+ form.append(labelField("詳細・本文","body",v.details||"","textarea"));
+}
+function localToday(){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return parts.year+"-"+parts.month+"-"+parts.day}
+function getValues(form,isNews){
+ const title=field(form,"title").trim(),event_date=c.date(field(form,"date")),details=field(form,"body").trim();
+ if(!title||!event_date)throw Error("日付とタイトルを入力してください");
+ return {title,event_date,details,...(isNews?{}:{category:field(form,"category"),place:field(form,"place").trim()})};
+}
+function renderPostForm(section,r){
+ const isNews=section==="news",v=r?{...r,...(isNews?{details:r.body}:c.eventBody(r))}:{};
+ view.replaceChildren();sectionHead(isNews?"最新情報":"イベント情報");
+ const form=formBase(r?"登録済み情報を編集":"新規登録");commonPostFields(form,isNews,v);
+ addSubmit(form,r?(r.is_published?"変更を公開":"変更を保存"):"下書きを保存",async f=>{
+  const x=getValues(f,isNews),body=isNews?x.details:JSON.stringify({category:x.category,place:x.place,details:x.details});
+  if(r){if(r.is_published&&!confirm("公開中の情報を変更しますか？"))return;await patch(r.id,{title:x.title,body,event_date:x.event_date})}
+  else await persist({id:crypto.randomUUID(),section,title:x.title,body,event_date:x.event_date,sort_order:0,is_published:false});
+  await complete(r?"変更を保存しました。":"下書きを保存しました。");
+ },setView);
+ view.append(form);
+}
+async function saveOriginal(section,slot,v){
+ const payload={title:v.title,event_date:v.event_date,details:v.details||"",hidden:!!v.hidden};
+ if(section==="event"){payload.category=v.category;payload.place=v.place||""}
+ await persist({id:slot.id,section:section==="news"?"cms-base-news":"cms-base-event",title:slot.title,body:JSON.stringify(payload),event_date:v.event_date,is_published:true,sort_order:0});
+}
+function renderOriginalForm(section,slot,v){
+ const isNews=section==="news";
+ view.replaceChildren();sectionHead("既存情報を編集");
+ const form=formBase(slot.title);commonPostFields(form,isNews,v);
+ addSubmit(form,"変更を反映",async f=>{if(!confirm("既存情報の変更をホームページに反映しますか？"))return;await saveOriginal(section,slot,{...getValues(f,isNews),hidden:v.hidden});await complete("変更を反映しました。")},setView);
+ view.append(form);
+}
+function renderLessons(){
+ sectionHead("レッスン案内");
+ if(!baseline){view.append(el("p","panel","既存情報を読み込めませんでした。ページを再読み込みしてください。"));return}
+ view.append(el("p","meta","個人レッスン・サークル・講習会の現在の案内を編集できます。"));
+ let category="";
+ for(const s of c.lessons(baseline)){
+  if(s.category!==category){category=s.category;view.append(el("h3","subheading",category))}
+  const row=find(s.id), v=c.json(row?.body).values;
+  const values=Array.isArray(v)&&v.length===s.values.length?v:s.values;
+  const card=el("article","record"), h=el("h3","",values[0]?.split("\n")[0]||s.label);card.append(h);
+  for(const value of values.slice(1))card.append(el("p","line",value));
+  const bar=el("div","toolbar");bar.append(button("案内を編集",()=>editLesson(s,values)));
+  if(row)bar.append(button("元の内容に戻す",async()=>{if(confirm("元の案内に戻しますか？")){await remove(s.id);await complete("元の案内に戻しました。")}}));
+  card.append(bar);view.append(card);
+ }
+}
+function editLesson(s,values){
+ view.replaceChildren();sectionHead("レッスン案内を編集");const f=formBase(s.label);
+ values.forEach((val,i)=>f.append(labelField(i===0?"見出し":"項目 "+i,"field"+i,val,"textarea",true)));
+ addSubmit(f,"変更を反映",async form=>{
+  if(!confirm("この案内の変更をホームページに反映しますか？"))return;
+  await persist({id:s.id,section:"cms-lesson",title:s.label,body:JSON.stringify({values:values.map((_,i)=>field(form,"field"+i))}),sort_order:0,is_published:true});
+  await complete("案内を保存しました。");
+ },setView);view.append(f);
+}
+async function imageData(file,isLogo){
+ if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error("JPEG・PNG・WebPの画像を選んでください");
+ if(file.size>25*1024*1024)throw Error("25MB以下の画像を選んでください");
+ const url=URL.createObjectURL(file), img=new Image();
+ try{
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("画像を開けませんでした"));img.src=url});
+  const canvas=document.createElement("canvas");
+  let max=isLogo?900:1600;
+  for(let i=0;i<7;i++,max=Math.floor(max*.75)){
+   const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const ctx=canvas.getContext("2d");if(!isLogo){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const data=canvas.toDataURL(isLogo?"image/png":"image/jpeg",.82);
+   if(c.permittedImage(data))return data;
+  }
+  throw Error("画像が大きすぎます。小さい画像をお試しください");
+ }finally{URL.revokeObjectURL(url)}
+}
+function renderPhotos(){
+ sectionHead("写真・ロゴ");
+ if(!baseline){view.append(el("p","panel","元の写真を読み込めませんでした。再読み込みしてください。"));return}
+ view.append(el("p","meta","変更したい写真を選び、確認して保存してください。元の写真に戻すこともできます。"));
+ const grid=el("div","photo-grid");
+ for(const [i,s] of c.photos(baseline).entries()){
+  const r=find(s.id), card=el("article","record photo-card"), img=el("img");
+  img.alt=s.label;img.src=r&&c.permittedImage(r.body)?r.body:s.src;img.loading="lazy";
+  card.append(img,el("h3","",s.label));
+  const input=el("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.setAttribute("aria-label",s.label+"を選ぶ");card.append(input);
+  const bar=el("div","toolbar");
+  bar.append(button("写真を変更",async()=>{
+   const file=input.files[0];if(!file)throw Error("先に写真を選択してください");
+   const data=await imageData(file,i===0);
+   const old=img.src;img.src=data;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(!confirm("この画像をホームページに反映しますか？")){img.src=old;return}
+   await persist({id:s.id,section:"cms-photo",title:s.label,body:data,sort_order:0,is_published:true});await complete("画像を変更しました。");
+  },"primary"));
+  if(r)bar.append(button("元の写真に戻す",async()=>{if(confirm("元の写真に戻しますか？")){await remove(s.id);await complete("元の写真に戻しました。")}}));
+  card.append(bar);grid.append(card);
+ }
+ view.append(grid);
+}
+function clearAuth(){currentUser=null;rows=[];view.replaceChildren();$("dashboard").hidden=true;$("logout").hidden=true;$("signin").hidden=false;$("google").disabled=false}
+async function syncAuth(){
+ const token=++version;
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(token!==version)return;
+  if(error)throw error;
+  if(!data.session){clearAuth();say("Googleでログインしてください。");return}
+  const userResult=await db.auth.getUser();
+  if(token!==version)return;
+  if(userResult.error)throw userResult.error;
+  if(!authorized(userResult.data.user)){clearAuth();await db.auth.signOut();say("このアカウントには管理者権限がありません。","error");return}
+  const already=authorized(currentUser);currentUser=userResult.data.user;$("signin").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
+  say("管理者としてログイン中","success");
+  if(loading||already)return;loading=true;
+  try{await load();try{await loadBaseline();if(authorized(currentUser))setView()}catch(e){fail(e)}}finally{loading=false}
+ }catch(e){clearAuth();fail(e)}
+}
+try{
+ db=supabase.createClient(c.url,c.key);
+ $("google").onclick=async()=>{try{$("google").disabled=true;const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/admin/"}});if(error)throw error}catch(e){fail(e);$("google").disabled=false}};
+ $("logout").onclick=async()=>{try{const {error}=await db.auth.signOut();if(error)throw error;clearAuth();say("ログアウトしました。")}catch(e){fail(e)}};
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(saving)return;tab=b.dataset.tab;setView()});
+ db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){++version;clearAuth();say("ログアウトしました。")}else if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="USER_UPDATED")setTimeout(syncAuth,0)});
+}catch(e){fail(e)}
+})();
+
+</script>
+</body></html>

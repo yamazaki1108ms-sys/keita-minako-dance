@@ -1520,7 +1520,6 @@ header .nav{
 #events .countdown-label{color:#D4AF37!important}
 #events .countdown-days{color:#D4AF37!important;font-weight:800;font-size:1.08em}
 </style>
-
 <style id="managed-news-style">
 .hero-news-list .managed-news{max-height:270px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 .hero-news-list .managed-news-item{border-top:1px solid rgba(255,255,255,.16);font-size:13px;line-height:1.5;color:#fff;}
@@ -1533,6 +1532,8 @@ header .nav{
 .hero-news-list summary:focus-visible{outline:2px solid #D4AF37;outline-offset:2px;}
 .hero-news-list .managed-news-body{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 0 10px 0;color:#d5dbe5;font-size:12px;line-height:1.7;}
 @media(max-width:600px){.hero-news-list .managed-news-item{font-size:12px;}.hero-news-list .managed-news-row{gap:10px;padding:8px 0;}.hero-news-list .managed-news{max-height:230px;}}
+
+.cms-hidden{display:none!important}.cms-lines{white-space:pre-wrap;overflow-wrap:anywhere}.cms-event-details{margin-top:8px}.cms-original-link{display:block!important;font-size:12px!important;padding:1px 0 8px!important;}
 </style>
 </head>
 <body>
@@ -1901,70 +1902,109 @@ header .nav{
 </script>
 
 
-
 <script id="managed-news-script">
-(async function () {
-  "use strict";
-  const list = document.querySelector(".hero-news-list");
-  if (!list) return;
-  const base = "https://eqsjhflxfvtqjywbnifo.supabase.co/rest/v1/site_content";
-  const key = "sb_publishable_AiHjAv2M4qqY9EXW742R3Q_VP8whaCy";
-  const params = new URLSearchParams({
-    select: "id,title,body,event_date,is_published",
-    section: "eq.news",
-    is_published: "eq.true",
-    order: "event_date.desc.nullslast,updated_at.desc.nullslast,id.asc",
-    limit: "50"
-  });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    // Public read only: never attach the administrator's session token.
-    const response = await fetch(base + "?" + params.toString(), {
-      headers: { apikey: key, Accept: "application/json" },
-      cache: "no-store",
-      credentials: "omit",
-      signal: controller.signal
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (!Array.isArray(data)) return;
-    const group = document.createElement("div");
-    group.className = "managed-news";
-    for (const item of data) {
-      if (!item || item.is_published !== true ||
-          typeof item.title !== "string" || !item.title.trim()) continue;
-      const hasBody = typeof item.body === "string" && item.body.trim();
-      const card = document.createElement(hasBody ? "details" : "div");
-      card.className = "managed-news-item";
-      const row = document.createElement(hasBody ? "summary" : "div");
-      row.className = "managed-news-row";
-      if (typeof item.event_date === "string" &&
-          /^\d{4}-\d{2}-\d{2}$/.test(item.event_date)) {
-        const time = document.createElement("time");
-        time.dateTime = item.event_date;
-        time.textContent = item.event_date.split("-").map(Number).join(".");
-        row.appendChild(time);
+const CMS = (() => {
+  const url="https://eqsjhflxfvtqjywbnifo.supabase.co";
+  const key="sb_publishable_AiHjAv2M4qqY9EXW742R3Q_VP8whaCy";
+  const id=n=>"4c4d5300-0000-4000-8000-"+String(n).padStart(12,"0");
+  const q=(root,sel)=>Array.from(root.querySelectorAll(sel));
+  const text=el=>{
+    if(!el)return "";
+    const walk=node=>node.nodeType===3?node.nodeValue:node.nodeName==="BR"?"\n":Array.from(node.childNodes,walk).join("");
+    return walk(el).trim();
+  };
+  const date=s=>{const m=String(s||"").match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})$/);return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):""};
+  const pretty=s=>date(s)?date(s).split("-").map(Number).join("."):"";
+  const json=(v,fallback={})=>{try{const x=JSON.parse(v);return x&&typeof x==="object"&&!Array.isArray(x)?x:fallback}catch{return fallback}};
+  const sections=["news","event","cms-base-news","cms-base-event","cms-lesson","cms-photo"];
+  const selectors=[
+    ["#lesson .studio-card","個人レッスン",[".studio-name","p"]],
+    ["#circle .circle-card","サークル",[".circle-name",".circle-location",".circle-info",".circle-tag","p"]],
+    ["#seminar-section .seminar-item","講習会",["h3","p"]],
+    ["#seminar-section .seminar-notice","講習会",[]]
+  ];
+  function lessons(root){
+    const slots=[];
+    for(const [selector,category,sub] of selectors){
+      for(const el of q(root,selector)){
+        const elements=sub.length?Array.from(el.querySelectorAll(sub.join(","))):[el];
+        slots.push({id:id(300+slots.length),category,label:text(elements[0]).split("\n")[0],elements,values:elements.map(text)});
       }
-      const title = document.createElement("span");
-      title.className = "managed-news-title";
-      title.textContent = item.title;
-      row.appendChild(title);
-      card.appendChild(row);
-      if (hasBody) {
-        const body = document.createElement("div");
-        body.className = "managed-news-body";
-        body.textContent = item.body;
-        card.appendChild(body);
-      }
-      group.appendChild(card);
     }
-    if (group.childElementCount) list.prepend(group);
-  } catch (_) {
-    // On any network problem, the existing news and page remain unchanged.
-  } finally {
-    clearTimeout(timeout);
+    return slots;
   }
+  function oldNews(root){return q(root,".hero-news-list > a").map((el,i)=>({id:id(100+i),el,title:text(el.querySelector("span")),event_date:date(text(el.querySelector("time"))),body:""}))}
+  function oldEvents(root){return q(root,"#events .event-list > .event-item").map((el,i)=>({id:id(200+i),el,title:text(el.querySelector("h3")),event_date:date(text(el.querySelector(".event-date strong"))),category:text(el.querySelector(".event-date span")),place:text(el.querySelector(".event-info p")),details:""}))}
+  function photos(root){return q(root,"img").map((el,i)=>({id:id(400+i),el,label:i===0?"ホームページのロゴ":el.alt||"写真 "+(i+1),src:el.getAttribute("src")}))}
+  function permittedImage(v){return typeof v==="string"&&v.length<=850000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)}
+  const categoryOptions={EVENT:"競技会・イベント",SEMINAR:"講習会",PARTY:"パーティー",OTHER:"その他"};
+  function eventBody(row){const o=json(row.body);return {category:categoryOptions[o.category]?o.category:"EVENT",place:typeof o.place==="string"?o.place:"",details:typeof o.details==="string"?o.details:row.body&&!Object.keys(o).length?row.body:""}}
+  function element(tag,cls,content){let e=document.createElement(tag);if(cls)e.className=cls;if(content!=null)e.textContent=String(content);return e}
+  return {url,key,id,q,text,date,pretty,json,sections,lessons,oldNews,oldEvents,photos,permittedImage,categoryOptions,eventBody,element};
+})();
+
+(async function(){
+"use strict";
+const c=CMS, el=c.element;
+const baseNews=c.oldNews(document), baseEvents=c.oldEvents(document), lessonSlots=c.lessons(document), imageSlots=c.photos(document);
+function newsCard(row){
+ const hasBody=typeof row.body==="string"&&row.body.trim();
+ const card=el(hasBody?"details":"div","managed-news-item");
+ const line=el(hasBody?"summary":"div","managed-news-row");
+ if(c.date(row.event_date)){const time=el("time","",c.pretty(row.event_date));time.dateTime=c.date(row.event_date);line.append(time)}
+ line.append(el("span","managed-news-title",row.title));card.append(line);
+ if(hasBody)card.append(el("div","managed-news-body",row.body));
+ return card;
+}
+function eventCard(row){
+ const info=c.eventBody(row);
+ const card=el("div","event-item"), date=el("div","event-date"), body=el("div","event-info");
+ date.append(el("strong","",c.pretty(row.event_date)),el("span","",info.category));
+ body.append(el("h3","",row.title),el("p","",info.place));
+ if(info.details){const d=el("details","cms-event-details");d.append(el("summary","","詳細を見る"),el("p","cms-lines",info.details));body.append(d)}
+ card.append(date,body);return card;
+}
+function changeText(node,value){
+ if(!node||typeof value!=="string"||c.text(node)===value)return;
+ // Preserve the card and its existing classes. Keep existing bold emphasis on
+ // the first line when the original paragraph starts with a bold element.
+ const first=node.firstElementChild;
+ const bold=first&&first.tagName==="B"&&node.firstChild===first;
+ node.replaceChildren();
+ if(bold){const lines=value.split("\n");node.append(el("b","",lines.shift()||""));for(const line of lines)node.append(el("br"),document.createTextNode(line))}
+ else {node.textContent=value;node.classList.add("cms-lines")}
+}
+const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),10000);
+try{
+ const responses=await Promise.all(c.sections.map(async section=>{
+ const p=new URLSearchParams({select:"id,section,title,body,event_date,is_published",section:"eq."+section,is_published:"eq.true",order:"event_date.desc.nullslast,updated_at.desc.nullslast,id.asc",limit:section==="news"?"50":section==="event"?"100":"100"});
+ try{const res=await fetch(c.url+"/rest/v1/site_content?"+p,{headers:{apikey:c.key,Accept:"application/json"},credentials:"omit",cache:"no-store",signal:ctrl.signal});if(!res.ok)return [];const data=await res.json();return Array.isArray(data)?data.filter(x=>x&&x.is_published===true&&x.section===section):[]}catch{return []}
+ }));
+ const rows=responses.flat();
+ const byId=(id,section)=>rows.find(r=>r.id===id&&r.section===section);
+ // Preserve the three original entries unless deliberately changed by the administrator.
+ for(const s of baseNews){const r=byId(s.id,"cms-base-news");if(!r)continue;const v=c.json(r.body);if(v.hidden===true){s.el.classList.add("cms-hidden");continue}
+ if(typeof v.title==="string"&&c.date(v.event_date)){
+ if(v.details){const card=newsCard({title:v.title,event_date:v.event_date,body:v.details});const link=el("a","cms-original-link","関連する登録情報を見る");link.href=s.el.getAttribute("href")||"#seminar-section";card.append(link);s.el.replaceWith(card)}
+ else {s.el.querySelector("span").textContent=v.title;s.el.querySelector("time").textContent=c.pretty(v.event_date)}
+ }}
+ for(const s of baseEvents){const r=byId(s.id,"cms-base-event");if(!r)continue;const v=c.json(r.body);if(v.hidden===true){s.el.classList.add("cms-hidden");continue}
+ if(typeof v.title==="string"&&c.date(v.event_date)){
+ s.el.querySelector(".event-date strong").textContent=c.pretty(v.event_date);
+ s.el.querySelector(".event-date span").textContent=c.categoryOptions[v.category]?v.category:"EVENT";
+ s.el.querySelector("h3").textContent=v.title;s.el.querySelector(".event-info p").textContent=typeof v.place==="string"?v.place:"";
+ if(v.details){const d=el("div","cms-lines",v.details);s.el.querySelector(".event-info").append(d)}
+ }}
+ for(const s of lessonSlots){const r=byId(s.id,"cms-lesson");if(!r)continue;const v=c.json(r.body);if(Array.isArray(v.values)&&v.values.length===s.elements.length)s.elements.forEach((e,i)=>changeText(e,v.values[i]))}
+ for(const s of imageSlots){const r=byId(s.id,"cms-photo");if(r&&c.permittedImage(r.body))s.el.src=r.body}
+ const news=document.querySelector(".hero-news-list"), group=el("div","managed-news");
+ for(const r of rows.filter(x=>x.section==="news"&&typeof x.title==="string"&&x.title.trim()).slice(0,50))group.append(newsCard(r));
+ if(news&&group.childElementCount)news.prepend(group);
+ const events=document.querySelector("#events .event-list");if(events){
+ const newEvents=rows.filter(x=>x.section==="event"&&typeof x.title==="string"&&x.title.trim()).sort((a,b)=>(a.event_date||"").localeCompare(b.event_date||"")).slice(0,100);
+ events.prepend(...newEvents.map(eventCard))}
+}catch(e){console.warn("追加の公開情報を読み取れませんでした。元の情報を表示します。",e.name)}
+finally{clearTimeout(timer)}
 })();
 </script>
 </body></html>
