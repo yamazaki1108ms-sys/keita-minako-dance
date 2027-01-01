@@ -263,7 +263,28 @@ deleteButton.onclick = async () => {
   }
   await showNewsList();
 };
+const publishButton = document.createElement("button");
+publishButton.textContent = item.is_published ? "非公開にする" : "公開する";
 
+publishButton.onclick = async () => {
+  const next = !item.is_published;
+  if (!confirm(next ? "公開しますか？" : "非公開にしますか？")) return;
+
+  const { data, error } = await db
+    .from("site_content")
+    .update({ is_published: next })
+    .eq("id", item.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    alert(error?.message || "変更できませんでした");
+    return;
+  }
+
+  await showNewsList();
+};
+
+card.append(publishButton);
 card.append(editButton, deleteButton);
     card.append(title, date, body, status);
     newsList.appendChild(card);
