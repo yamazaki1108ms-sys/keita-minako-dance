@@ -171,6 +171,73 @@ $("newsForm").onsubmit = async (e) => {
     button.disabled = false;
   }
 };
+const newsList = document.createElement("div");
+editor.appendChild(newsList);
+
+async function showNewsList() {
+  if (editor.hidden) {
+    newsList.replaceChildren();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("site_content")
+    .select("*")
+    .eq("section", "news")
+    .order("event_date", { ascending: false });
+
+  newsList.replaceChildren();
+
+  if (editor.hidden) return;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "登録済みの最新情報";
+  newsList.appendChild(heading);
+
+  if (error) {
+    newsList.append("読み込みエラー：" + error.message);
+    return;
+  }
+
+  if (!data.length) {
+    newsList.append("登録された情報はありません。");
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "border:1px solid #ccc;padding:15px;margin:10px 0;";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const date = document.createElement("p");
+    date.textContent = item.event_date || "";
+
+    const body = document.createElement("p");
+    body.textContent = item.body || "";
+
+    const status = document.createElement("p");
+    status.textContent = item.is_published
+      ? "公開設定"
+      : "下書き";
+
+    card.append(title, date, body, status);
+    newsList.appendChild(card);
+  });
+}
+
+db.auth.onAuthStateChange(() => {
+  setTimeout(showNewsList, 0);
+});
+
+const originalNewsSubmit = $("newsForm").onsubmit;
+
+$("newsForm").onsubmit = async (e) => {
+  await originalNewsSubmit(e);
+  await showNewsList();
+};
 </script>
 </body>
 </html>
