@@ -126,7 +126,51 @@ db.auth.onAuthStateChange((event, session) => {
     setTimeout(loadSiteContent, 0);
   }
 });
+const editor = document.createElement("section");
+editor.hidden = true;
+editor.innerHTML = `
+  <h2>最新情報の登録</h2>
+  <form id="newsForm">
+    <p>日付<br><input id="newsDate" type="date" required></p>
+    <p>タイトル<br><input id="newsTitle" required></p>
+    <p>内容<br><textarea id="newsBody" rows="5"></textarea></p>
+    <button type="submit">下書きを保存</button>
+  </form>
+  <p id="saveStatus"></p>
+`;
+document.body.appendChild(editor);
 
+let recovering = false;
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") recovering = true;
+  if (event === "SIGNED_OUT") recovering = false;
+  editor.hidden = recovering || !session ||
+    session.user.email !== "yamazaki1108ms@gmail.com";
+});
+
+$("newsForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const button = e.submitter;
+  button.disabled = true;
+  try {
+    const { error } = await db.from("site_content").insert({
+      id: crypto.randomUUID(),
+      section: "news",
+      title: $("newsTitle").value,
+      body: $("newsBody").value,
+      event_date: $("newsDate").value,
+      sort_order: 0,
+      is_published: false
+    });
+    $("saveStatus").textContent = error
+      ? "保存エラー：" + error.message
+      : "下書きを保存しました！";
+    if (!error) e.target.reset();
+  } finally {
+    button.disabled = false;
+  }
+};
 </script>
 </body>
 </html>
