@@ -222,7 +222,49 @@ async function showNewsList() {
     status.textContent = item.is_published
       ? "公開設定"
       : "下書き";
+const editButton = document.createElement("button");
+editButton.textContent = "編集";
+editButton.onclick = async () => {
+  const newTitle = prompt("タイトル", item.title);
+  if (newTitle === null || !newTitle.trim()) return;
+  const newBody = prompt("内容", item.body || "");
+  if (newBody === null) return;
 
+  const { data, error } = await db
+    .from("site_content")
+    .update({
+      title: newTitle,
+      body: newBody
+    })
+    .eq("id", item.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    alert(error?.message || "更新できませんでした");
+    return;
+  }
+  await showNewsList();
+};
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "削除";
+deleteButton.onclick = async () => {
+  if (!confirm("本当に削除しますか？")) return;
+
+  const { data, error } = await db
+    .from("site_content")
+    .delete()
+    .eq("id", item.id)
+    .select("id");
+
+  if (error || !data?.length) {
+    alert(error?.message || "削除できませんでした");
+    return;
+  }
+  await showNewsList();
+};
+
+card.append(editButton, deleteButton);
     card.append(title, date, body, status);
     newsList.appendChild(card);
   });
