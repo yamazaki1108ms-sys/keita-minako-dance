@@ -105,6 +105,28 @@ db.auth.getSession().then(({ data, error }) => {
     $("message").textContent = "ログイン認証成功！";
   }
 });
+async function loadSiteContent() {
+  const { data, error } = await db
+    .from("site_content")
+    .select("*")
+    .order("sort_order");
+
+  if (error) {
+    $("message").textContent =
+      "読み込みエラー：" + error.message;
+    return;
+  }
+
+  $("message").textContent =
+    "データベース接続成功！ " + data.length + "件";
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session && event !== "PASSWORD_RECOVERY") {
+    setTimeout(loadSiteContent, 0);
+  }
+});
+
 </script>
 </body>
 </html>
